@@ -45,7 +45,7 @@ public class R2ItemNetherBag extends Item implements ITextureProvider {
 
     @Override
     public ItemStack onItemRightClick(ItemStack itemstack, World world, EntityPlayer entityplayer) {
-        entityplayer.displayGUIChest(mod_NetherStorage.getMapInvImpl(getKey(itemstack)));
+        //entityplayer.displayGUIChest(mod_NetherStorage.getMapInvImpl(getKey(itemstack)));
         return super.onItemRightClick(itemstack, world, entityplayer);
     }
 }

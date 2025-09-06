@@ -1,10 +1,15 @@
 package net.minecraft.src;
 
 import net.minecraft.client.Minecraft;
+import netherstorage.R2SaveHandler;
 
 public class R2MapInvImpl implements IInventory{
+    private R2SaveHandler saveHandler;
     public ItemStack[] inventory;
     public String invName;
+    public R2MapInvImpl(R2SaveHandler saveHandler){
+        this.saveHandler = saveHandler;
+    }
     @Override
     public int getSizeInventory() {
         return inventory.length;
@@ -60,7 +65,7 @@ public class R2MapInvImpl implements IInventory{
 
     @Override
     public void onInventoryChanged() {
-        mod_NetherStorage.saveStorage(ModLoader.getMinecraftInstance().theWorld);
+        saveHandler.saveStorage(ModLoader.getMinecraftInstance().theWorld);
     }
 
     @Override

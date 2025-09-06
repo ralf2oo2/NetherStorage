@@ -1,11 +1,14 @@
 package net.minecraft.src;
+import netherstorage.objects.R2Storage;
 import org.lwjgl.input.Keyboard;
 
 public class R2GuiNetherLabel extends GuiScreen{
     private GuiTextField field_22111_h;
     private String key;
+    private String owner;
 
-    public R2GuiNetherLabel(String key) {
+    public R2GuiNetherLabel(String owner, String key) {
+        this.owner = owner;
         this.key = key;
     }
     public boolean doesGuiPauseGame() {
@@ -33,7 +36,7 @@ public class R2GuiNetherLabel extends GuiScreen{
                 String string2 = this.field_22111_h.getText().trim();
                 if(string2.length() > 0)
                 {
-                    mod_NetherStorage.netherLabels.put(key, string2);
+                    mod_NetherStorage.Storage.SetLabel(string2, "nether_chest", owner, key);
                     this.mc.displayGuiScreen(null);
                 }
             }

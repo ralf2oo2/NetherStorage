@@ -22,6 +22,8 @@ public class R2NetherStorageItem extends Item implements ITextureProvider {
                 return 1;
             case 2:
                 return 2;
+            case 3:
+                return 19;
             default:
                 return 0;
         }

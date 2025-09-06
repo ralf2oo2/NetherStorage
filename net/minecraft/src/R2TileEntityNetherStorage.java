@@ -1,7 +1,16 @@
 package net.minecraft.src;
 
+import netherstorage.R2SaveHandler;
+import netherstorage.objects.R2Storage;
+
 public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
-    public R2FilterInventoryImpl filterInventory;
+    public String owner = "";
+    private int slotpos = 0;
+    private int count = -1;
+    private R2FilterInventoryImpl filterInventory;
+    public R2TileEntityNetherStorage() {
+        filterInventory = new R2FilterInventoryImpl(this);
+    }
     public ItemStack[] freqSlots = new ItemStack[3];
     public String getKey(){
         String key = "";
@@ -26,15 +35,13 @@ public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
         return key;
     }
 
-    public ItemStack[] getInventory(){
-        return mod_NetherStorage.getNetherInventory(getKey());
-    }
-    public R2TileEntityNetherStorage() {
-        filterInventory = new R2FilterInventoryImpl(this);
+    public String getOwner(){
+        return owner;
     }
 
-    int slotpos = 0;
-    int count = -1;
+    public ItemStack[] getInventory(){
+        return mod_NetherStorage.Storage.GetContainer("nether_chest", owner, getKey());
+    }
     @Override
     public void updateEntity() {
         if(count != -1)
@@ -43,7 +50,7 @@ public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
             {
                 if(getInventory()[slotpos].stackSize != count)
                 {
-                    mod_NetherStorage.saveStorage(worldObj);
+                    mod_NetherStorage.r2SaveHandler.saveStorage(worldObj);
                 }
             }
         }
@@ -53,13 +60,12 @@ public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
     @Override
     public int getSizeInventory() {
         if(getInventory() != null){
-            return 27;
+            return getInventory().length;
         }
         else {
             return 0;
         }
     }
-
     @Override
     public ItemStack getStackInSlot(int i1) {
         ItemStack stack = getInventory()[i1];
@@ -102,10 +108,9 @@ public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
 
     @Override
     public String getInvName() {
-        if(mod_NetherStorage.netherLabels.containsKey(getKey())){
-            return mod_NetherStorage.netherLabels.get(getKey());
-        }
-        return "Nether Chest";
+        String label = mod_NetherStorage.Storage.GetLabel("nether_chest", owner, getKey());
+        if(label == null || label.isEmpty()) return "Nether Chest";
+        return label;
     }
 
     @Override
@@ -126,7 +131,7 @@ public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
     @Override
     public void writeToNBT(NBTTagCompound nBTTagCompound1) {
         super.writeToNBT(nBTTagCompound1);
-        mod_NetherStorage.saveStorage(worldObj);
+        mod_NetherStorage.r2SaveHandler.saveStorage(worldObj);
         NBTTagList nBTTagList2 = new NBTTagList();
 
         for(int i3 = 0; i3 < this.freqSlots.length; ++i3) {
@@ -139,6 +144,7 @@ public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
         }
 
         nBTTagCompound1.setTag("FilterItems", nBTTagList2);
+        nBTTagCompound1.setString("Owner", owner);
     }
 
     @Override
@@ -154,6 +160,7 @@ public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
                 this.freqSlots[i5] = new ItemStack(nBTTagCompound4);
             }
         }
+        owner = nBTTagCompound1.getString("Owner");
     }
 
     public R2FilterInventoryImpl getFilterInvImpl()
@@ -163,7 +170,7 @@ public class R2TileEntityNetherStorage extends TileEntity implements IInventory{
 
     @Override
     public void onInventoryChanged() {
-        mod_NetherStorage.saveStorage(worldObj);
+        mod_NetherStorage.r2SaveHandler.saveStorage(worldObj);
         super.onInventoryChanged();
     }
 }

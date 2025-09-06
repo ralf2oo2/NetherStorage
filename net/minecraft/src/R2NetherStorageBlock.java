@@ -1,6 +1,9 @@
 package net.minecraft.src;
 
 import forge.ITextureProvider;
+import netherstorage.R2SaveHandler;
+import netherstorage.objects.R2ItemBlacklist;
+import netherstorage.objects.R2Storage;
 
 import java.util.Random;
 
@@ -136,7 +139,7 @@ public class R2NetherStorageBlock extends BlockContainer implements ITextureProv
             switch (entityPlayer5.getCurrentEquippedItem().getItemDamage())
             {
                 case 0:
-                    ModLoader.OpenGUI(entityPlayer5, new R2GuiNetherLabel(tileEntity.getKey()));
+                    ModLoader.OpenGUI(entityPlayer5, new R2GuiNetherLabel(tileEntity.getOwner(), tileEntity.getKey()));
                     break;
                 case 1:
                     ModLoader.OpenGUI(entityPlayer5, new R2GuiFilter(entityPlayer5.inventory, accessTileEntity(world1, i2, i3, i4)));
@@ -146,15 +149,18 @@ public class R2NetherStorageBlock extends BlockContainer implements ITextureProv
                     break;
             }
         }
+        else if(entityPlayer5.getCurrentEquippedItem() != null && entityPlayer5.getCurrentEquippedItem().getItem().shiftedIndex == Item.ingotGold.shiftedIndex){
+            tileEntity.owner = entityPlayer5.username;
+        }
         else {
             if(entityPlayer5.getCurrentEquippedItem() != null){
                 if(entityPlayer5.isSneaking()) {
-                    if(mod_NetherStorage.ignoreWhenSneaking.contains(entityPlayer5.getCurrentEquippedItem().itemID)){
+                    if(mod_NetherStorage.getBlacklist("nether_chest").ignoreWhenSneaking.contains(entityPlayer5.getCurrentEquippedItem().itemID)){
                         return false;
                     }
                 }
                 else{
-                    if(mod_NetherStorage.ignoreWhenStanding.contains(entityPlayer5.getCurrentEquippedItem().itemID)){
+                    if(mod_NetherStorage.getBlacklist("nether_chest").ignoreWhenStanding.contains(entityPlayer5.getCurrentEquippedItem().itemID)){
                         return false;
                     }
                 }
